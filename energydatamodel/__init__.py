@@ -63,8 +63,10 @@ from .constructors import (
 
 # Containers
 from .containers import (
+    Aggregate,
     Collection,
     EnergyCommunity,
+    Membership,
     MultiSite,
     Portfolio,
     Region,
@@ -107,9 +109,11 @@ __all__ = [
     "Sensor",
     "GridNode",
     # Containers
+    "Aggregate",
     "Collection",
     "Site",
     "MultiSite",
+    "Membership",
     "Portfolio",
     "Region",
     "EnergyCommunity",

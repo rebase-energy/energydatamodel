@@ -23,8 +23,11 @@ Conventions:
 
 import datetime
 from dataclasses import dataclass
+from typing import ClassVar
 
+from energydatamodel.edge import Edge
 from energydatamodel.element import Element, infra
+from energydatamodel.reference import Reference
 
 
 @dataclass(repr=False, kw_only=True)
@@ -34,7 +37,16 @@ class Collection(Element):
     Not a :class:`Node`: collections are organizational groupings, not graph
     vertices. Carries ``members`` and ``tz`` (same shape as Node, different
     semantics).
+
+    ``MEMBERS_ARE_EDGES`` picks the membership semantic a persistence layer
+    should apply. ``False`` (Collection, Site, Region): **containment** —
+    members are children that live and die with the container. ``True``
+    (:class:`Aggregate` subclasses): **association** — members are linked by
+    :class:`Membership` edges, exist independently, and may belong to many
+    aggregates.
     """
+
+    MEMBERS_ARE_EDGES: ClassVar[bool] = False
 
     members: list[Element] = infra(default_factory=list, children=True)
     tz: datetime.tzinfo | None = infra(default=None)
@@ -49,7 +61,44 @@ class Collection(Element):
 
 
 @dataclass(repr=False, kw_only=True)
-class Portfolio(Collection):
+class Membership(Edge):
+    """Directed membership edge: aggregate --member--> element.
+
+    The structural edge behind :class:`Aggregate` members. Distinct from
+    containment (``parent_uuid`` hierarchies): a Membership target exists
+    independently of the aggregate and may belong to many of them.
+    """
+
+
+@dataclass(repr=False, kw_only=True)
+class Aggregate(Collection):
+    """A Collection whose members are ASSOCIATIONS, not containment children.
+
+    ``members`` may mix full :class:`Element` objects ("create this, then
+    link it") with :class:`Reference` objects ("link this already-existing
+    element by uuid"). A persistence layer stores each membership as a
+    :class:`Membership` edge; deleting the aggregate severs the edges and
+    never deletes the members.
+    """
+
+    MEMBERS_ARE_EDGES: ClassVar[bool] = True
+
+    members: list[Element | Reference] = infra(default_factory=list, children=True)  # type: ignore[assignment]
+
+    def children(self) -> list:
+        # References point at externally-existing elements — not walkable children.
+        return [m for m in self.members if isinstance(m, Element)]
+
+    def add_child(self, obj: Element | Reference) -> None:
+        if not isinstance(obj, (Element, Reference)):
+            raise TypeError(
+                f"{type(self).__name__} only accepts Element or Reference members, got {type(obj).__name__}"
+            )
+        self.members.append(obj)
+
+
+@dataclass(repr=False, kw_only=True)
+class Portfolio(Aggregate):
     """A trading/asset portfolio aggregate."""
 
 
@@ -59,7 +108,7 @@ class Site(Collection):
 
 
 @dataclass(repr=False, kw_only=True)
-class MultiSite(Collection):
+class MultiSite(Aggregate):
     """An aggregate of multiple sites."""
 
 
@@ -73,10 +122,10 @@ class Region(Collection):
 
 
 @dataclass(repr=False, kw_only=True)
-class EnergyCommunity(Collection):
+class EnergyCommunity(Aggregate):
     """An energy community: members share resources/balance."""
 
 
 @dataclass(repr=False, kw_only=True)
-class VirtualPowerPlant(Collection):
+class VirtualPowerPlant(Aggregate):
     """A virtual power plant: traded flexibility aggregate."""
