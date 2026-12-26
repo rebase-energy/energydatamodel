@@ -93,6 +93,7 @@ from .json_io import (
 from .node import Node
 from .quantities import Kind, Quantity, Scope, build_metric
 from .reference import Index, Reference, UnresolvedReferenceError, build_index
+from .units import Measure, measured, measures
 
 # Element subclasses self-register via __init_subclass__; value dataclasses do
 # not go through that hook and must be registered here.
@@ -100,6 +101,10 @@ register_value_type(Carrier)
 
 
 __all__ = [
+    # Units and quantities of fields
+    "Measure",
+    "measured",
+    "measures",
     # Core / bases
     "Element",
     "Node",

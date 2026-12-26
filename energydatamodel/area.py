@@ -18,6 +18,7 @@ inherited; areas without a known polygon simply leave it ``None``.
 from dataclasses import dataclass
 
 from energydatamodel.node import Node
+from energydatamodel.units import measured
 
 
 @dataclass(repr=False, kw_only=True)
@@ -54,4 +55,4 @@ class SynchronousArea(Area):
     is 50.0 Hz; set 60.0 for North American synchronous areas.
     """
 
-    nominal_frequency: float = 50.0  # Hz
+    nominal_frequency: float = measured("Hz", default=50.0)

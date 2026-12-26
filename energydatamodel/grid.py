@@ -18,6 +18,7 @@ from energydatamodel.asset import Asset
 from energydatamodel.bases import GridNode
 from energydatamodel.containers import Collection
 from energydatamodel.edge import Edge
+from energydatamodel.units import APPARENT_POWER_CAPACITY, measured
 
 __all__ = [
     "Carrier",
@@ -77,9 +78,9 @@ class Transformer(GridNode):
     :class:`GridNode` (always electricity for a transformer).
     """
 
-    capacity: float | None = None  #: Apparent-power rating in MVA.
-    voltage_hv: float | None = None  #: HV-side nominal voltage in kV.
-    voltage_lv: float | None = None  #: LV-side nominal voltage in kV.
+    capacity: float | None = measured("MVA", quantity=APPARENT_POWER_CAPACITY)  #: Apparent-power rating in MVA.
+    voltage_hv: float | None = measured("kV")  #: HV-side nominal voltage in kV.
+    voltage_lv: float | None = measured("kV")  #: LV-side nominal voltage in kV.
 
 
 @dataclass(repr=False, kw_only=True)
