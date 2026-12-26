@@ -40,11 +40,41 @@ def test_a_declared_default_is_kept():
     assert edm.measures(edm.SynchronousArea)["nominal_frequency"] == edm.Measure("Hz")
 
 
+def test_generation_is_megawatts_and_a_battery_is_kilowatts():
+    turbine = edm.measures(edm.wind.WindTurbine)
+    assert turbine["capacity"] == edm.Measure("MW", m.POWER_CAPACITY)
+    assert turbine["hub_height"] == turbine["rotor_diameter"] == edm.Measure("m")
+    for cls in (
+        edm.wind.WindFarm,
+        edm.wind.WindPowerArea,
+        edm.solar.PVArray,
+        edm.solar.PVSystem,
+        edm.solar.SolarPowerArea,
+    ):
+        assert edm.measures(cls)["capacity"] == edm.Measure("MW", m.POWER_CAPACITY), cls.__name__
+    assert edm.measures(edm.solar.PVSystem)["surface_tilt"] == edm.Measure("degree")
+
+    battery = edm.measures(edm.battery.Battery)
+    assert battery["storage_capacity"] == edm.Measure("kWh", m.ENERGY_CAPACITY)
+    assert battery["max_charge"] == edm.Measure("kW", m.CHARGE_POWER)
+    assert battery["max_discharge"] == edm.Measure("kW", m.DISCHARGE_POWER)
+    # A battery's power is not generation capacity: it is never added to a wind farm's.
+    assert m.POWER_CAPACITY not in {x.quantity for x in battery.values()}
+
+
 def test_a_field_without_a_declaration_is_as_before():
-    """Wind, solar and battery fields state no unit in this package, so they declare none."""
-    assert edm.measures(edm.wind.WindTurbine) == {}
-    assert edm.measures(edm.battery.Battery) == {}
+    """A state of charge and an efficiency state no unit, so they declare none."""
+    battery = edm.measures(edm.battery.Battery)
+    assert "min_soc" not in battery and "charge_efficiency" not in battery
+    assert "area" not in edm.measures(edm.wind.WindPowerArea)
     assert edm.measures(int) == {}
+
+
+def test_declaring_a_unit_changes_no_value_and_no_default():
+    turbine = edm.wind.WindTurbine(name="T", capacity=3.5, hub_height=80)
+    assert (turbine.capacity, turbine.hub_height, turbine.rotor_diameter) == (3.5, 80, None)
+    assert edm.solar.FixedMount(25, 180) == edm.solar.FixedMount(surface_tilt=25, surface_azimuth=180)
+    assert edm.solar.SingleAxisTrackerMount().cross_axis_tilt == 0.0
 
 
 def test_a_subclass_inherits_and_adds():

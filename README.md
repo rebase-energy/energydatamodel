@@ -89,16 +89,16 @@ Create an energy system made up of two sites with co-located solar, wind and bat
 import energydatamodel as edm
 from shapely.geometry import Point
 
-pvsystem_1 = edm.solar.PVSystem(name="PV-1", capacity=2400, surface_azimuth=180, surface_tilt=25)
-windturbine_1 = edm.wind.WindTurbine(name="WT-1", capacity=3200, hub_height=120, rotor_diameter=100)
+pvsystem_1 = edm.solar.PVSystem(name="PV-1", capacity=2.4, surface_azimuth=180, surface_tilt=25)
+windturbine_1 = edm.wind.WindTurbine(name="WT-1", capacity=3.2, hub_height=120, rotor_diameter=100)
 battery_1 = edm.battery.Battery(name="B-1", storage_capacity=1000, min_soc=150, max_charge=500, max_discharge=500)
 
 site_1 = edm.Site(name="Site-1",
                   geometry=Point(64, 46),  # (lon, lat)
                   members=[pvsystem_1, windturbine_1, battery_1])
 
-pvsystem_2 = edm.solar.PVSystem(name="PV-2", capacity=2400, surface_azimuth=180, surface_tilt=25)
-windturbine_2 = edm.wind.WindTurbine(name="WT-2", capacity=3200, hub_height=120, rotor_diameter=100)
+pvsystem_2 = edm.solar.PVSystem(name="PV-2", capacity=2.4, surface_azimuth=180, surface_tilt=25)
+windturbine_2 = edm.wind.WindTurbine(name="WT-2", capacity=3.2, hub_height=120, rotor_diameter=100)
 battery_2 = edm.battery.Battery(name="B-2", storage_capacity=1000, min_soc=150, max_charge=500, max_discharge=500)
 
 site_2 = edm.Site(name="Site-2",
@@ -160,7 +160,7 @@ The only requirement is that **the module defining your class is imported before
 For one-off custom fields that don't justify a new class, every `Element` carries an `extra: dict[str, JSONScalar]` you can populate freely:
 
 ```python
-pv = edm.solar.PVSystem(name="PV-1", capacity=2400, extra={"owner": "Acme", "asset_id_legacy": 17})
+pv = edm.solar.PVSystem(name="PV-1", capacity=2.4, extra={"owner": "Acme", "asset_id_legacy": 17})
 ```
 
 Values in `extra` are restricted to JSON-native scalars (`str`, `int`, `float`, `bool`, `None`) plus nested `dict` / `list` of the same. EDM types, enums, and shapely geometries are rejected — for typed values, define a typed subclass instead. This restriction is validated at `to_json` time and surfaces a clear `TypeError` when violated.

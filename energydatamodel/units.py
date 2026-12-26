@@ -20,9 +20,10 @@ transformer's are both a power, and nobody wants them added. Fields that share
 a quantity can be totalled across types; a field with a unit and no quantity is
 only itself.
 
-Only fields whose unit this package already states are declared. A field
-without a declaration is a number whose unit is the caller's to know, exactly
-as before.
+Capacity is megawatts for everything that generates (wind, solar, hydro); a
+battery's power is kilowatts and its storage kilowatt-hours; lengths are
+metres and angles degrees. A field without a declaration (an efficiency, a
+state of charge) is a number whose unit is the caller's to know, as before.
 """
 
 from __future__ import annotations
@@ -32,6 +33,9 @@ from typing import Any
 
 __all__ = [
     "APPARENT_POWER_CAPACITY",
+    "CHARGE_POWER",
+    "DISCHARGE_POWER",
+    "ENERGY_CAPACITY",
     "POWER_CAPACITY",
     "THERMAL_CAPACITY",
     "WATER_VOLUME",
@@ -45,6 +49,11 @@ POWER_CAPACITY = "power_capacity"  # the most active power an asset delivers
 APPARENT_POWER_CAPACITY = "apparent_power_capacity"  # a rating in volt-amperes
 THERMAL_CAPACITY = "thermal_capacity"  # the most heat (or cold) an asset delivers
 WATER_VOLUME = "water_volume"  # how much water a body holds
+ENERGY_CAPACITY = "energy_capacity"  # how much energy a store holds
+# A store's two power limits. Not POWER_CAPACITY: a battery's charging rate is
+# not generation, and nobody wants it added to a wind farm's megawatts.
+CHARGE_POWER = "charge_power"
+DISCHARGE_POWER = "discharge_power"
 
 
 @dataclasses.dataclass(frozen=True)

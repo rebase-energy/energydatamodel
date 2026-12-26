@@ -25,13 +25,13 @@ def test_to_pvlib_missing_dep(monkeypatch):
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", mock_import)
-    pv = edm.solar.PVSystem(name="PV-1", capacity=2400, surface_azimuth=180, surface_tilt=25)
+    pv = edm.solar.PVSystem(name="PV-1", capacity=2.4, surface_azimuth=180, surface_tilt=25)
     with pytest.raises(ImportError, match="energydatamodel\\[solar\\]"):
         pv.to_pvlib()
 
 
 def test_to_pvlib_with_pvlib_installed():
     pytest.importorskip("pvlib")
-    pv = edm.solar.PVSystem(name="PV-1", capacity=2400, surface_azimuth=180, surface_tilt=25)
+    pv = edm.solar.PVSystem(name="PV-1", capacity=2.4, surface_azimuth=180, surface_tilt=25)
     pv_pvlib = pv.to_pvlib()
     assert pv_pvlib.name == "PV-1"

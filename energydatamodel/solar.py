@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from energydatamodel.bases import NodeAsset
+from energydatamodel.units import POWER_CAPACITY, measured
 
 __all__ = [
     "FixedMount",
@@ -18,27 +19,27 @@ __all__ = [
 
 @dataclass
 class FixedMount:
-    surface_tilt: float = 0.0
-    surface_azimuth: float = 0.0
+    surface_tilt: float = measured("degree", default=0.0)
+    surface_azimuth: float = measured("degree", default=0.0)
 
 
 @dataclass
 class SingleAxisTrackerMount:
-    axis_tilt: float = 0.0
-    axis_azimuth: float = 0.0
+    axis_tilt: float = measured("degree", default=0.0)
+    axis_azimuth: float = measured("degree", default=0.0)
     max_angle: float | tuple = 90.0
     backtrack: bool = True
     gcr: float = 0.2857142857142857
-    cross_axis_tilt: float = 0.0
+    cross_axis_tilt: float = measured("degree", default=0.0)
     racking_model: str | None = None
-    module_height: float | None = None
+    module_height: float | None = measured("m")
 
 
 @dataclass(repr=False, kw_only=True)
 class PVArray(NodeAsset):
-    capacity: float | None = None
-    surface_azimuth: float | None = None
-    surface_tilt: float | None = None
+    capacity: float | None = measured("MW", quantity=POWER_CAPACITY)  #: Peak DC power in MW.
+    surface_azimuth: float | None = measured("degree")  #: Degrees clockwise from north.
+    surface_tilt: float | None = measured("degree")  #: Degrees from horizontal.
     surface_area: float | None = None
     efficiency: float | None = None
     module: str | None = None
@@ -56,9 +57,9 @@ class PVSystem(NodeAsset):
     with no auto-creation.
     """
 
-    capacity: float | None = None
-    surface_azimuth: float | None = None
-    surface_tilt: float | None = None
+    capacity: float | None = measured("MW", quantity=POWER_CAPACITY)  #: Peak DC power in MW.
+    surface_azimuth: float | None = measured("degree")  #: Degrees clockwise from north.
+    surface_tilt: float | None = measured("degree")  #: Degrees from horizontal.
     albedo: float | None = None
     surface_type: str | None = None
     module_parameters: dict | None = None
@@ -105,7 +106,7 @@ class SolarPowerArea(NodeAsset):
     The area's polygon lives in the inherited ``geometry`` field.
     """
 
-    capacity: float | pd.DataFrame | None = None
+    capacity: float | pd.DataFrame | None = measured("MW", quantity=POWER_CAPACITY)  #: Installed power in MW.
 
     def to_geojson(self, exclude_none: bool = True):
         if self.geometry is None:

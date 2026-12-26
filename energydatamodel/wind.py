@@ -5,15 +5,16 @@ from dataclasses import dataclass
 import pandas as pd
 
 from energydatamodel.bases import NodeAsset
+from energydatamodel.units import POWER_CAPACITY, measured
 
 __all__ = ["WindTurbine", "WindFarm", "WindPowerArea"]
 
 
 @dataclass(repr=False, kw_only=True)
 class WindTurbine(NodeAsset):
-    capacity: float | pd.DataFrame | None = None
-    hub_height: float | None = None
-    rotor_diameter: float | None = None
+    capacity: float | pd.DataFrame | None = measured("MW", quantity=POWER_CAPACITY)  #: Rated power in MW.
+    hub_height: float | None = measured("m")  #: Hub height above ground in metres.
+    rotor_diameter: float | None = measured("m")  #: Rotor diameter in metres.
     turbine_model: str | None = None
     power_curve: pd.DataFrame | dict | None = None
     power_coefficient_curve: pd.DataFrame | dict | None = None
@@ -28,7 +29,7 @@ class WindFarm(NodeAsset):
     aren't restricted to ``WindTurbine``; any :class:`Element` is accepted.
     """
 
-    capacity: float | pd.DataFrame | None = None
+    capacity: float | pd.DataFrame | None = measured("MW", quantity=POWER_CAPACITY)  #: Installed power in MW.
     farm_efficiency: pd.DataFrame | None = None
 
 
@@ -40,6 +41,6 @@ class WindPowerArea(NodeAsset):
     turbines or farms (if any) live in the inherited ``members`` list.
     """
 
-    capacity: float | pd.DataFrame | None = None
+    capacity: float | pd.DataFrame | None = measured("MW", quantity=POWER_CAPACITY)  #: Installed power in MW.
     area: float | None = None
     farm_efficiency: pd.DataFrame | None = None
